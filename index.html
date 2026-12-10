@@ -2,67 +2,78 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beast Bond 3D - Hair Colours Fixed</title>
+<title>Beast Bond 3D - Cooler + Realistic Lighting</title>
 <style>body{margin:0;overflow:hidden;background:#000;color:#fff;font-family:sans-serif}
-#ui{position:fixed;top:8px;left:8px;background:rgba(0,0,0,.78);padding:10px;border-radius:12px;z-index:10;max-width:340px}
-button{padding:8px;margin:3px;border-radius:10px;border:0;font-weight:bold}
-#chat{position:fixed;bottom:8px;left:8px;background:rgba(0,0,0,.78);padding:10px;border-radius:12px;max-width:300px;max-height:140px;overflow:auto}
+#ui{position:fixed;top:8px;left:8px;background:rgba(0,0,0,.75);padding:12px;border-radius:14px;z-index:10;max-width:340px;backdrop-filter:blur(6px)}
+button{padding:9px;margin:3px;border-radius:12px;border:0;font-weight:bold;cursor:pointer}
+#chat{position:fixed;bottom:8px;left:8px;background:rgba(0,0,0,.75);padding:10px;border-radius:12px;max-width:300px;max-height:140px;overflow:auto}
 #touch{position:fixed;bottom:8px;right:8px;background:rgba(0,0,0,.6);padding:8px;border-radius:12px;text-align:center}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <div id="ui">
-<h2>BEAST BOND 3D</h2>
-<button onclick="start('Evan')">Evan ⚡ Black Hair</button>
-<button onclick="start('Athena')">Athena 🔥 Long Red Hair</button>
-<button onclick="start('Finn')">Finn ❄️ Ice Blue Hair</button>
-<button onclick="start('Owen')">Owen 🌊 Blue Hair</button>
-<button onclick="start('Theta')">Theta 🌍 Brown Hair</button>
+<h2>🔥 BEAST BOND 3D - COOLER</h2>
+<button onclick="start('Evan')">Evan ⚡</button>
+<button onclick="start('Athena')">Athena 🔥</button>
+<button onclick="start('Finn')">Finn ❄️</button>
+<button onclick="start('Owen')">Owen 🌊</button>
+<button onclick="start('Theta')">Theta 🌍</button>
 <p>ARROWS = Move | A = Attack | R = Ride | S = Shift1 | F = Shift2 | D = Special | Drag = Look</p>
 <p>Beast: <span id="beastName">-</span> | Form: <span id="formName">-</span></p>
+<p>✨ Real shadows, sunset light, fog, shiny beasts, trees</p>
 </div>
 <div id="chat"><div id="msgs">Master Drake: Pick hero...</div><input id="msg" placeholder="Chat..."><button onclick="send()">Send</button></div>
 <div id="touch"><div><button onclick="press('up')">⬆️</button></div><div><button onclick="press('left')">⬅️</button><button onclick="press('down')">⬇️</button><button onclick="press('right')">➡️</button></div><div><button onclick="doRide()">Ride</button><button onclick="doShift(1)">Shift1</button><button onclick="doShift(2)">Shift2</button><button onclick="doAttack()">A</button><button onclick="doSpecial()">Special</button></div></div>
 <script>
-let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,30,90);
 let cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000);
-let ren=new THREE.WebGLRenderer(); ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
-scene.add(new THREE.DirectionalLight(0xffffff,1)); scene.add(new THREE.AmbientLight(0x999999));
-let ground=new THREE.Mesh(new THREE.BoxGeometry(80,1,80),new THREE.MeshLambertMaterial({color:0x3a7d44})); ground.position.y=-1; scene.add(ground);
-let workshop=new THREE.Mesh(new THREE.BoxGeometry(10,5,8),new THREE.MeshLambertMaterial({color:0x8b4513})); workshop.position.set(0,1.5,-18); scene.add(workshop);
-let roof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),new THREE.MeshLambertMaterial({color:0xaa2222})); roof.position.set(0,5.5,-18); roof.rotation.y=Math.PI/4; scene.add(roof);
+let ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(innerWidth,innerHeight); ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; document.body.appendChild(ren.domElement);
+// COOLER LIGHTING - warm sunset sun + soft sky
+let sun=new THREE.DirectionalLight(0xffdd99,1.2); sun.position.set(20,25,10); sun.castShadow=true; sun.shadow.mapSize.width=2048; sun.shadow.mapSize.height=2048; scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x87ceeb,0x3a7d44,0.8));
+scene.add(new THREE.AmbientLight(0xffffff,0.3));
+// Cooler ground - darker grass + path
+let ground=new THREE.Mesh(new THREE.BoxGeometry(100,1,100),new THREE.MeshStandardMaterial({color:0x2e6b34,roughness:0.9})); ground.position.y=-1; ground.receiveShadow=true; scene.add(ground);
+let path=new THREE.Mesh(new THREE.BoxGeometry(4,0.2,60),new THREE.MeshStandardMaterial({color:0x8a7a5a,roughness:1})); path.position.set(0,-0.4,0); path.receiveShadow=true; scene.add(path);
+// Trees - cooler forest
+for(let i=0;i<12;i++){let tx=(Math.random()-0.5)*70; let tz=(Math.random()-0.5)*70; if(Math.abs(tx)<6&&Math.abs(tz)<10) continue; let trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,3,8),new THREE.MeshStandardMaterial({color:0x5a3a1a})); trunk.position.set(tx,1,tz); trunk.castShadow=true; scene.add(trunk); let leaves=new THREE.Mesh(new THREE.ConeGeometry(2.5,5,8),new THREE.MeshStandardMaterial({color:0x1e5a2e,roughness:0.9})); leaves.position.set(tx,5,tz); leaves.castShadow=true; scene.add(leaves);}
+// Workshop - cooler wood + glowing windows
+let workshop=new THREE.Mesh(new THREE.BoxGeometry(10,5,8),new THREE.MeshStandardMaterial({color:0x6b3a1a,roughness:0.8})); workshop.position.set(0,1.5,-18); workshop.castShadow=true; workshop.receiveShadow=true; scene.add(workshop);
+let roof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),new THREE.MeshStandardMaterial({color:0x992222,roughness:0.6})); roof.position.set(0,5.5,-18); roof.rotation.y=Math.PI/4; roof.castShadow=true; scene.add(roof);
+let winGlow=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,0.2),new THREE.MeshBasicMaterial({color:0xffcc00})); winGlow.position.set(-2,2,-13.9); scene.add(winGlow);
+let winGlow2=winGlow.clone(); winGlow2.position.x=2; scene.add(winGlow2);
+// HERO
 let hero=new THREE.Group();
-let hBody=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.5),new THREE.MeshLambertMaterial({color:0x222222})); hBody.position.y=1.5; hero.add(hBody);
-let hHead=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:0xffcc99})); hHead.position.y=2.5; hero.add(hHead);
-// HAIR - top + long back for Athena
-let hHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshLambertMaterial({color:0x000000})); hHair.position.y=2.9; hero.add(hHair);
-let hHairLong=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.2,0.2),new THREE.MeshLambertMaterial({color:0xff0000})); hHairLong.position.set(0,2.2,-0.4); hHairLong.visible=false; hero.add(hHairLong);
-let hEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.05),new THREE.MeshLambertMaterial({color:0x000000})); hEyeL.position.set(-0.15,2.55,0.36); hero.add(hEyeL);
+let hBody=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.5),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.7})); hBody.position.y=1.5; hBody.castShadow=true; hero.add(hBody);
+let hHead=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshStandardMaterial({color:0xffcc99,roughness:0.6})); hHead.position.y=2.5; hHead.castShadow=true; hero.add(hHead);
+let hHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshStandardMaterial({color:0x000000,roughness:0.4})); hHair.position.y=2.9; hero.add(hHair);
+let hHairLong=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.2,0.2),new THREE.MeshStandardMaterial({color:0xff0000})); hHairLong.position.set(0,2.2,-0.4); hHairLong.visible=false; hero.add(hHairLong);
+let hEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.05),new THREE.MeshBasicMaterial({color:0x000000})); hEyeL.position.set(-0.15,2.55,0.36); hero.add(hEyeL);
 let hEyeR=hEyeL.clone(); hEyeR.position.x=0.15; hero.add(hEyeR);
-let hMouth=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.06,0.05),new THREE.MeshLambertMaterial({color:0x880000})); hMouth.position.set(0,2.32,0.36); hero.add(hMouth);
-let armL=new THREE.Group(); let armLSleeve=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,0.28),new THREE.MeshLambertMaterial({color:0x222222})); armLSleeve.position.y=-0.22; armL.add(armLSleeve);
-let armLSkin=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.6,0.22),new THREE.MeshLambertMaterial({color:0xffcc99})); armLSkin.position.y=-0.7; armL.add(armLSkin); armL.position.set(-0.6,2,0); hero.add(armL);
-let armR=new THREE.Group(); let armRSleeve=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,0.28),new THREE.MeshLambertMaterial({color:0x222222})); armRSleeve.position.y=-0.22; armR.add(armRSleeve);
-let armRSkin=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.6,0.22),new THREE.MeshLambertMaterial({color:0xffcc99})); armRSkin.position.y=-0.7; armR.add(armRSkin); armR.position.set(0.6,2,0); hero.add(armR);
-let legL=new THREE.Group(); let legLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshLambertMaterial({color:0x111111})); legLMesh.position.y=-0.5; legL.add(legLMesh); legL.position.set(-0.2,0.9,0); hero.add(legL);
-let legR=new THREE.Group(); let legRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshLambertMaterial({color:0x111111})); legRMesh.position.y=-0.5; legR.add(legRMesh); legR.position.set(0.2,0.9,0); hero.add(legR);
+let hMouth=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.06,0.05),new THREE.MeshBasicMaterial({color:0x880000})); hMouth.position.set(0,2.32,0.36); hero.add(hMouth);
+let armL=new THREE.Group(); let armLSleeve=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,0.28),new THREE.MeshStandardMaterial({color:0x222222})); armLSleeve.position.y=-0.22; armLSleeve.castShadow=true; armL.add(armLSleeve);
+let armLSkin=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.6,0.22),new THREE.MeshStandardMaterial({color:0xffcc99})); armLSkin.position.y=-0.7; armL.add(armLSkin); armL.position.set(-0.6,2,0); hero.add(armL);
+let armR=new THREE.Group(); let armRSleeve=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,0.28),new THREE.MeshStandardMaterial({color:0x222222})); armRSleeve.position.y=-0.22; armRSleeve.castShadow=true; armR.add(armRSleeve);
+let armRSkin=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.6,0.22),new THREE.MeshStandardMaterial({color:0xffcc99})); armRSkin.position.y=-0.7; armR.add(armRSkin); armR.position.set(0.6,2,0); hero.add(armR);
+let legL=new THREE.Group(); let legLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshStandardMaterial({color:0x111111})); legLMesh.position.y=-0.5; legLMesh.castShadow=true; legL.add(legLMesh); legL.position.set(-0.2,0.9,0); hero.add(legL);
+let legR=new THREE.Group(); let legRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshStandardMaterial({color:0x111111})); legRMesh.position.y=-0.5; legRMesh.castShadow=true; legR.add(legRMesh); legR.position.set(0.2,0.9,0); hero.add(legR);
 scene.add(hero);
 let beast=new THREE.Group(); beast.position.set(6,0,5); scene.add(beast);
-let shieldDome=new THREE.Mesh(new THREE.SphereGeometry(4,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x00ff00,transparent:true,opacity:0.35})); shieldDome.visible=false; scene.add(shieldDome);
+let shieldDome=new THREE.Mesh(new THREE.SphereGeometry(4,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x00ff00,transparent:true,opacity:0.3})); shieldDome.visible=false; scene.add(shieldDome);
 let echoes=[]; let echoSkins=[0xffcc99,0xcc9966,0xffe0b3]; let echoShirts=[0x3366cc,0xcc3366,0x33aa66]; let echoHairs=[0x000000,0x663300,0xcccccc];
 for(let i=0;i<3;i++){
 let g=new THREE.Group(); let skin=echoSkins[i]; let shirt=echoShirts[i]; let hair=echoHairs[i];
-let eb=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.5),new THREE.MeshLambertMaterial({color:shirt})); eb.position.y=1.2; g.add(eb);
-let eh=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:skin})); eh.position.y=2.3; g.add(eh);
-let eHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshLambertMaterial({color:hair})); eHair.position.y=2.7; g.add(eHair);
-let eEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.05),new THREE.MeshLambertMaterial({color:0x111111})); eEyeL.position.set(-0.15,2.35,0.36); g.add(eEyeL);
+let eb=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.5),new THREE.MeshStandardMaterial({color:shirt,roughness:0.7})); eb.position.y=1.2; eb.castShadow=true; g.add(eb);
+let eh=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshStandardMaterial({color:skin,roughness:0.6})); eh.position.y=2.3; eh.castShadow=true; g.add(eh);
+let eHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshStandardMaterial({color:hair})); eHair.position.y=2.7; g.add(eHair);
+let eEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.05),new THREE.MeshBasicMaterial({color:0x111111})); eEyeL.position.set(-0.15,2.35,0.36); g.add(eEyeL);
 let eEyeR=eEyeL.clone(); eEyeR.position.x=0.15; g.add(eEyeR);
-let eMouth=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.05,0.05),new THREE.MeshLambertMaterial({color:0x660000})); eMouth.position.set(0,2.12,0.36); g.add(eMouth);
-let eArmL=new THREE.Group(); let eArmLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:shirt})); eArmLMesh.position.y=-0.5; eArmL.add(eArmLMesh); eArmL.position.set(-0.6,1.8,0); g.add(eArmL);
-let eArmR=new THREE.Group(); let eArmRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:shirt})); eArmRMesh.position.y=-0.5; eArmR.add(eArmRMesh); eArmR.position.set(0.6,1.8,0); g.add(eArmR);
-let eLegL=new THREE.Group(); let eLegLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x222222})); eLegLMesh.position.y=-0.45; eLegL.add(eLegLMesh); eLegL.position.set(-0.2,0.9,0); g.add(eLegL);
-let eLegR=new THREE.Group(); let eLegRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x222222})); eLegRMesh.position.y=-0.45; eLegR.add(eLegRMesh); eLegR.position.set(0.2,0.9,0); g.add(eLegR);
+let eMouth=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.05,0.05),new THREE.MeshBasicMaterial({color:0x660000})); eMouth.position.set(0,2.12,0.36); g.add(eMouth);
+let eArmL=new THREE.Group(); let eArmLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshStandardMaterial({color:shirt})); eArmLMesh.position.y=-0.5; eArmL.add(eArmLMesh); eArmL.position.set(-0.6,1.8,0); g.add(eArmL);
+let eArmR=new THREE.Group(); let eArmRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshStandardMaterial({color:shirt})); eArmRMesh.position.y=-0.5; eArmR.add(eArmRMesh); eArmR.position.set(0.6,1.8,0); g.add(eArmR);
+let eLegL=new THREE.Group(); let eLegLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshStandardMaterial({color:0x222222})); eLegLMesh.position.y=-0.45; eLegL.add(eLegLMesh); eLegL.position.set(-0.2,0.9,0); g.add(eLegL);
+let eLegR=new THREE.Group(); let eLegRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshStandardMaterial({color:0x222222})); eLegRMesh.position.y=-0.45; eLegR.add(eLegRMesh); eLegR.position.set(0.2,0.9,0); g.add(eLegR);
 g.userData={armL:eArmL,armR:eArmR,legL:eLegL,legR:eLegR,walk:Math.random()*10,hp:3,dead:false};
 g.position.set(-8+i*5,0,-6); scene.add(g); echoes.push(g);
 }
@@ -71,29 +82,27 @@ let colors={Evan:0xffff00,Athena:0xff3300,Finn:0x66ccff,Owen:0x0066ff,Theta:0x33
 let hairColors={Evan:0x000000,Athena:0xff0000,Finn:0x99ccff,Owen:0x0066ff,Theta:0x663300};
 let forms={Evan:['Lightning Dragon','Giant Electric Wolf','Giant Electric Snake'],Athena:['Fire Dog','Giant Fire Snake','Fire Dragon'],Finn:['Ice Wolf','Ice Dragon','Ice Snake'],Owen:['Water Orca','Water Dragon','Giant Water Cat'],Theta:['Earth Dino','Earth Dragon','Giant Earth Cheetah']};
 function updateOutfit(n){
-let c=colors[n]; hHair.material.color.setHex(hairColors[n]); hHairLong.material.color.setHex(hairColors[n]);
-// Athena = LONG hair, others short
-hHairLong.visible=(n==='Athena');
+let c=colors[n]; hHair.material.color.setHex(hairColors[n]); hHairLong.material.color.setHex(hairColors[n]); hHairLong.visible=(n==='Athena');
 if(n==='Athena'){hBody.material.color.setHex(0x888888); hBody.scale.set(1.25,1.1,1.4); armLSleeve.material.color.setHex(0x888888); armRSleeve.material.color.setHex(0x888888); armLSleeve.scale.set(1.4,1.6,1.4); armRSleeve.scale.set(1.4,1.6,1.4); armLSkin.visible=false; armRSkin.visible=false;}
 else if(n==='Evan'||n==='Finn'){hBody.material.color.setHex(c); hBody.scale.set(1,1,1); armLSleeve.material.color.setHex(c); armRSleeve.material.color.setHex(c); armLSleeve.scale.set(1,1,1); armRSleeve.scale.set(1,1,1); armLSkin.visible=true; armRSkin.visible=true;}
 else {hBody.material.color.setHex(c); hBody.scale.set(1,1,1); armLSleeve.material.color.setHex(c); armRSleeve.material.color.setHex(c); armLSleeve.scale.set(1,2.2,1); armRSleeve.scale.set(1,2.2,1); armLSkin.visible=false; armRSkin.visible=false;}
 }
 function clearBeast(){while(beast.children.length>0) beast.remove(beast.children[0]);}
-function box(w,h,d,c,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); beast.add(m); return m;}
-function cone(r,h,c,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(new THREE.ConeGeometry(r,h,4),new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); beast.add(m); return m;}
-function sphere(r,c,x,y,z){let m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); beast.add(m); return m;}
+function box(w,h,d,c,x,y,z,rx=0,ry=0,rz=0,shiny=false){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:shiny?0.2:0.7,metalness:shiny?0.5:0})); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=true; beast.add(m); return m;}
+function cone(r,h,c,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(new THREE.ConeGeometry(r,h,4),new THREE.MeshStandardMaterial({color:c,roughness:0.4})); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=true; beast.add(m); return m;}
+function sphere(r,c,x,y,z){let m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshStandardMaterial({color:c,roughness:0.3})); m.position.set(x,y,z); m.castShadow=true; beast.add(m); return m;}
 function buildBeast(){
 clearBeast(); let c=colors[heroName]; let type=forms[heroName][curForm].toLowerCase();
-if(type.includes('snake')){ for(let i=0;i<6;i++) box(1.2,0.8,1.2,c,-3+i*1.2,1.2+Math.sin(i)*0.4,0); box(1,0.9,1,c,3.6,1.6,0); cone(0.3,0.6,c,4.2,2.2,0); }
+if(type.includes('snake')){ for(let i=0;i<6;i++) box(1.2,0.8,1.2,c,-3+i*1.2,1.2+Math.sin(i)*0.4,0,0,0,0,true); box(1,0.9,1,c,3.6,1.6,0); cone(0.3,0.6,c,4.2,2.2,0); }
 else if(type.includes('dragon')){
-box(3.2,1.2,1.4,c,0,2.4,0); box(0.6,1.6,0.6,c,1.7,3.4,0); box(1.4,0.9,1,c,1.9,4.6,0); box(0.9,0.25,0.5,c,2.6,4.4,0); cone(0.22,0.8,c,1.6,5.3,0.35); cone(0.22,0.8,c,1.6,5.3,-0.35);
-box(2.2,0.12,2.8,0xffffff,0,3.3,1.8); box(2.2,0.12,2.8,0xffffff,0,3.3,-1.8); // FLAT wings on back
+box(3.2,1.2,1.4,c,0,2.4,0,0,0,0,true); box(0.6,1.6,0.6,c,1.7,3.4,0); box(1.4,0.9,1,c,1.9,4.6,0); box(0.9,0.25,0.5,c,2.6,4.4,0); cone(0.22,0.8,c,1.6,5.3,0.35); cone(0.22,0.8,c,1.6,5.3,-0.35);
+box(2.2,0.12,2.8,0xffffff,0,3.3,1.8); box(2.2,0.12,2.8,0xffffff,0,3.3,-1.8);
 box(2.2,0.3,0.3,c,-2.5,2.6,0,0,0,0.2); cone(0.2,0.5,c,-3.6,2.9,0,0,0,0.8); cone(0.18,0.5,c,-1.5,3.2,0,0,0,0);
 for(let x of [1,-1]) for(let z of [0.5,-0.5]) box(0.5,1.8,0.5,c,x,0.9,z);
 }
-else if(type.includes('orca')){ box(5.5,1.8,2,0x0066ff,0,2.5,0); box(5.5,0.7,2,0xffffff,0,1.6,0); cone(0.5,1.8,0x0066ff,0,4.5,0); box(1,0.5,2.5,0x0066ff,-2.8,2.5,0); box(1.2,0.7,1,0xffffff,2.2,2.8,0); box(0.8,0.6,0.6,0x0066ff,2.8,2.5,0); }
-else if(type.includes('dino')){ box(3.5,2,1.8,c,0,2.8,0); box(1.6,1.6,1.4,c,2.4,3.8,0); box(2.2,0.4,0.4,c,-2.6,3,0,0,0,0.15); sphere(0.8,c,-4,3.3,0); box(0.5,1.8,0.5,c,1.2,0.9,0.6); box(0.5,1.8,0.5,c,1.2,0.9,-0.6); box(0.5,2.2,0.5,c,-1.2,1.1,0.6); box(0.5,2.2,0.5,c,-1.2,1.1,-0.6); }
-else { box(3,1.2,1.2,c,0,2.5,0); box(1.1,1,1,c,2,3.2,0); box(0.7,0.4,0.5,c,2.7,3,0); cone(0.3,0.7,c,1.7,4.2,0.3); cone(0.3,0.7,c,1.7,4.2,-0.3); box(1.6,0.25,0.25,c,-2.2,3,0); for(let x of [1,-1]) for(let z of [0.4,-0.4]) box(0.45,1.8,0.45,c,x,0.9,z); }
+else if(type.includes('orca')){ box(5.5,1.8,2,0x0066ff,0,2.5,0,0,0,0,true); box(5.5,0.7,2,0xffffff,0,1.6,0); cone(0.5,1.8,0x0066ff,0,4.5,0); box(1,0.5,2.5,0x0066ff,-2.8,2.5,0); box(1.2,0.7,1,0xffffff,2.2,2.8,0); box(0.8,0.6,0.6,0x0066ff,2.8,2.5,0); }
+else if(type.includes('dino')){ box(3.5,2,1.8,c,0,2.8,0,0,0,0,true); box(1.6,1.6,1.4,c,2.4,3.8,0); box(2.2,0.4,0.4,c,-2.6,3,0,0,0,0.15); sphere(0.8,c,-4,3.3,0); box(0.5,1.8,0.5,c,1.2,0.9,0.6); box(0.5,1.8,0.5,c,1.2,0.9,-0.6); box(0.5,2.2,0.5,c,-1.2,1.1,0.6); box(0.5,2.2,0.5,c,-1.2,1.1,-0.6); }
+else { box(3,1.2,1.2,c,0,2.5,0,0,0,0,true); box(1.1,1,1,c,2,3.2,0); box(0.7,0.4,0.5,c,2.7,3,0); cone(0.3,0.7,c,1.7,4.2,0.3); cone(0.3,0.7,c,1.7,4.2,-0.3); box(1.6,0.25,0.25,c,-2.2,3,0); for(let x of [1,-1]) for(let z of [0.4,-0.4]) box(0.45,1.8,0.45,c,x,0.9,z); }
 document.getElementById('formName').innerText=forms[heroName][curForm];
 }
 function start(n){heroName=n; updateOutfit(n); curForm=0; buildBeast(); document.getElementById('beastName').innerText=forms[n][0]; document.getElementById('msgs').innerHTML+='<div>'+n+' + '+forms[n][0]+'</div>'; setTimeout(()=>{document.getElementById('msgs').innerHTML+='<div>Echo: BEEP... HELLO... HUMAN... DETECTED... BEEP...</div>';},800);}
