@@ -2,11 +2,11 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beast Bond 3D - Walking Animation</title>
+<title>Beast Bond 3D - Human Echoes</title>
 <style>body{margin:0;overflow:hidden;background:#000;color:#fff;font-family:sans-serif}
 #ui{position:fixed;top:8px;left:8px;background:rgba(0,0,0,.78);padding:10px;border-radius:12px;z-index:10;max-width:330px}
 button{padding:8px;margin:3px;border-radius:10px;border:0;font-weight:bold}
-#chat{position:fixed;bottom:8px;left:8px;background:rgba(0,0,0,.78);padding:10px;border-radius:12px;max-width:300px;max-height:130px;overflow:auto}
+#chat{position:fixed;bottom:8px;left:8px;background:rgba(0,0,0,.78);padding:10px;border-radius:12px;max-width:300px;max-height:140px;overflow:auto}
 #touch{position:fixed;bottom:8px;right:8px;background:rgba(0,0,0,.6);padding:8px;border-radius:12px;text-align:center}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -19,11 +19,11 @@ button{padding:8px;margin:3px;border-radius:10px;border:0;font-weight:bold}
 <button onclick="start('Finn')">Finn ❄️</button>
 <button onclick="start('Owen')">Owen 🌊</button>
 <button onclick="start('Theta')">Theta 🌍</button>
-<p>ARROWS = Move | A = Attack | R = Ride | S = Shift1 | F = Shift2 | D = Special | Drag = Look</p>
+<p>ARROWS = Move | A = Attack Echoes | R = Ride | S = Shift1 | F = Shift2 | D = Special | Drag = Look</p>
 <p>Beast: <span id="beastName">-</span> | Form: <span id="formName">-</span></p>
-<p>Hero + Echoes now have ARMS + LEGS that swing when walking!</p>
+<p>Echoes: Look HUMAN, sound ROBOTIC. 3 hits = fall down dead.</p>
 </div>
-<div id="chat"><div id="msgs">Master Drake: Pick hero...</div><input id="msg" placeholder="Chat..."><button onclick="send()">Send</button></div>
+<div id="chat"><div id="msgs">Master Drake: Pick hero... Echoes look human now, but listen to them talk...</div><input id="msg" placeholder="Chat..."><button onclick="send()">Send</button></div>
 <div id="touch"><div><button onclick="press('up')">⬆️</button></div><div><button onclick="press('left')">⬅️</button><button onclick="press('down')">⬇️</button><button onclick="press('right')">➡️</button></div><div><button onclick="doRide()">Ride</button><button onclick="doShift(1)">Shift1</button><button onclick="doShift(2)">Shift2</button><button onclick="doAttack()">A</button><button onclick="doSpecial()">Special</button></div></div>
 <script>
 let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
@@ -33,32 +33,39 @@ scene.add(new THREE.DirectionalLight(0xffffff,1)); scene.add(new THREE.AmbientLi
 let ground=new THREE.Mesh(new THREE.BoxGeometry(80,1,80),new THREE.MeshLambertMaterial({color:0x3a7d44})); ground.position.y=-1; scene.add(ground);
 let workshop=new THREE.Mesh(new THREE.BoxGeometry(10,5,8),new THREE.MeshLambertMaterial({color:0x8b4513})); workshop.position.set(0,1.5,-18); scene.add(workshop);
 let roof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),new THREE.MeshLambertMaterial({color:0xaa2222})); roof.position.set(0,5.5,-18); roof.rotation.y=Math.PI/4; scene.add(roof);
-// HERO with ARMS + LEGS that swing
+// HERO with EYES + MOUTH + ARMS + LEGS
 let hero=new THREE.Group();
 let hBody=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.5),new THREE.MeshLambertMaterial({color:0x222222})); hBody.position.y=1.5; hero.add(hBody);
 let hHead=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:0xffcc99})); hHead.position.y=2.5; hero.add(hHead);
-let hHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.3,0.75),new THREE.MeshLambertMaterial({color:0x000000})); hHair.position.y=2.95; hero.add(hHair);
-// Arms - pivot at shoulder
+let hHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshLambertMaterial({color:0x000000})); hHair.position.y=2.9; hero.add(hHair);
+// EYES + MOUTH
+let eyeMat=new THREE.MeshLambertMaterial({color:0x000000});
+let hEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.05),eyeMat); hEyeL.position.set(-0.15,2.55,0.36); hero.add(hEyeL);
+let hEyeR=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.05),eyeMat); hEyeR.position.set(0.15,2.55,0.36); hero.add(hEyeR);
+let hMouth=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.06,0.05),new THREE.MeshLambertMaterial({color:0x880000})); hMouth.position.set(0,2.32,0.36); hero.add(hMouth);
 let armL=new THREE.Group(); let armLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,1,0.25),new THREE.MeshLambertMaterial({color:0x222222})); armLMesh.position.y=-0.5; armL.add(armLMesh); armL.position.set(-0.6,2,0); hero.add(armL);
 let armR=new THREE.Group(); let armRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,1,0.25),new THREE.MeshLambertMaterial({color:0x222222})); armRMesh.position.y=-0.5; armR.add(armRMesh); armR.position.set(0.6,2,0); hero.add(armR);
-// Legs - pivot at hip
 let legL=new THREE.Group(); let legLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshLambertMaterial({color:0x111111})); legLMesh.position.y=-0.5; legL.add(legLMesh); legL.position.set(-0.2,0.9,0); hero.add(legL);
 let legR=new THREE.Group(); let legRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,0.3),new THREE.MeshLambertMaterial({color:0x111111})); legRMesh.position.y=-0.5; legR.add(legRMesh); legR.position.set(0.2,0.9,0); hero.add(legR);
 scene.add(hero);
 let beast=new THREE.Group(); beast.position.set(6,0,5); scene.add(beast);
 let shieldDome=new THREE.Mesh(new THREE.SphereGeometry(4,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x00ff00,transparent:true,opacity:0.35})); shieldDome.visible=false; scene.add(shieldDome);
-// ECHOES - HUMAN SHAPED with ARMS + LEGS that swing
-let echoes=[]; for(let i=0;i<3;i++){
-let g=new THREE.Group(); let eb=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.5),new THREE.MeshLambertMaterial({color:0xdddddd})); eb.position.y=1.2; g.add(eb);
-let eh=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:0xeeeeee})); eh.position.y=2.3; g.add(eh);
-let eye1=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.1,0.05),new THREE.MeshLambertMaterial({color:0xff0000})); eye1.position.set(0.15,2.35,0.36); g.add(eye1);
-let eye2=eye1.clone(); eye2.position.x=-0.15; g.add(eye2);
-// Echo arms/legs
-let eArmL=new THREE.Group(); let eArmLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:0xbbbbbb})); eArmLMesh.position.y=-0.5; eArmL.add(eArmLMesh); eArmL.position.set(-0.6,1.8,0); g.add(eArmL);
-let eArmR=new THREE.Group(); let eArmRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:0xbbbbbb})); eArmRMesh.position.y=-0.5; eArmR.add(eArmRMesh); eArmR.position.set(0.6,1.8,0); g.add(eArmR);
-let eLegL=new THREE.Group(); let eLegLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x999999})); eLegLMesh.position.y=-0.45; eLegL.add(eLegLMesh); eLegL.position.set(-0.2,0.9,0); g.add(eLegL);
-let eLegR=new THREE.Group(); let eLegRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x999999})); eLegRMesh.position.y=-0.45; eLegR.add(eLegRMesh); eLegR.position.set(0.2,0.9,0); g.add(eLegR);
-g.userData={armL:eArmL,armR:eArmR,legL:eLegL,legR:eLegR,walk:Math.random()*10};
+// ECHOES - LOOK HUMAN, SOUND ROBOTIC
+let echoes=[]; let echoSkins=[0xffcc99,0xcc9966,0xffe0b3]; let echoShirts=[0x3366cc,0xcc3366,0x33aa66]; let echoHairs=[0x000000,0x663300,0xcccccc];
+for(let i=0;i<3;i++){
+let g=new THREE.Group(); let skin=echoSkins[i]; let shirt=echoShirts[i]; let hair=echoHairs[i];
+let eb=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.5),new THREE.MeshLambertMaterial({color:shirt})); eb.position.y=1.2; g.add(eb);
+let eh=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:skin})); eh.position.y=2.3; g.add(eh);
+let eHair=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.25,0.75),new THREE.MeshLambertMaterial({color:hair})); eHair.position.y=2.7; g.add(eHair);
+// HUMAN EYES + MOUTH - but flat, no blink, like your dream
+let eEyeL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.05),new THREE.MeshLambertMaterial({color:0x111111})); eEyeL.position.set(-0.15,2.35,0.36); g.add(eEyeL);
+let eEyeR=eEyeL.clone(); eEyeR.position.x=0.15; g.add(eEyeR);
+let eMouth=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.05,0.05),new THREE.MeshLambertMaterial({color:0x660000})); eMouth.position.set(0,2.12,0.36); g.add(eMouth);
+let eArmL=new THREE.Group(); let eArmLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:shirt})); eArmLMesh.position.y=-0.5; eArmL.add(eArmLMesh); eArmL.position.set(-0.6,1.8,0); g.add(eArmL);
+let eArmR=new THREE.Group(); let eArmRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.2,1,0.2),new THREE.MeshLambertMaterial({color:shirt})); eArmRMesh.position.y=-0.5; eArmR.add(eArmRMesh); eArmR.position.set(0.6,1.8,0); g.add(eArmR);
+let eLegL=new THREE.Group(); let eLegLMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x222222})); eLegLMesh.position.y=-0.45; eLegL.add(eLegLMesh); eLegL.position.set(-0.2,0.9,0); g.add(eLegL);
+let eLegR=new THREE.Group(); let eLegRMesh=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.25),new THREE.MeshLambertMaterial({color:0x222222})); eLegRMesh.position.y=-0.45; eLegR.add(eLegRMesh); eLegR.position.set(0.2,0.9,0); g.add(eLegR);
+g.userData={armL:eArmL,armR:eArmR,legL:eLegL,legR:eLegR,walk:Math.random()*10,hp:3,dead:false};
 g.position.set(-8+i*5,0,-6); scene.add(g); echoes.push(g);
 }
 let heroName='',riding=false,camAngle=0,camDist=13,curForm=0,moving=false,walkTime=0;
@@ -71,17 +78,35 @@ function sphere(r,c,x,y,z){let m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8)
 function buildBeast(){
 clearBeast(); let c=colors[heroName]; let type=forms[heroName][curForm].toLowerCase();
 if(type.includes('snake')){ for(let i=0;i<6;i++) box(1.2,0.8,1.2,c,-3+i*1.2,1.2+Math.sin(i)*0.4,0); box(1,0.9,1,c,3.6,1.6,0); cone(0.3,0.6,c,4.2,2.2,0); }
-else if(type.includes('dragon')){ box(3,1.4,1.4,c,0,2.8,0); box(0.7,3,0.7,c,1.8,4.2,0); box(1.4,1,1,c,1.8,6,0); box(0.8,0.3,0.5,c,2.6,5.8,0); cone(0.25,1.2,c,1.5,6.8,0.4); cone(0.25,1.2,c,1.5,6.8,-0.4); box(0.15,2.5,3.5,0xffffff,0,4.5,2.2,0.4,0); box(0.15,2.5,3.5,0xffffff,0,4.5,-2.2,-0.4,0); box(2.5,0.35,0.35,c,-2.5,3.2,0,0,0.3); cone(0.2,0.6,c,-3.5,3.6,0,0,0.8); for(let x of [1,-1]) for(let z of [0.5,-0.5]) box(0.5,2,0.5,c,x,1,z); }
+else if(type.includes('dragon')){ 
+// DRAGON FIXED - less wonky: shorter neck, wider body, bigger wings, head lower
+box(3.2,1.6,1.6,c,0,2.6,0); box(0.7,1.8,0.7,c,1.7,3.8,0); box(1.5,1,1.1,c,1.9,5,0); box(0.9,0.3,0.5,c,2.7,4.8,0); cone(0.25,0.9,c,1.6,5.7,0.4); cone(0.25,0.9,c,1.6,5.7,-0.4);
+box(0.15,2,4,0xffffff,0,4,2.4,0.2,0); box(0.15,2,4,0xffffff,0,4,-2.4,-0.2,0); // wider wings
+box(2.2,0.35,0.35,c,-2.5,3,0,0,0.2); cone(0.25,0.6,c,-3.6,3.2,0,0,0.8); cone(0.2,0.5,c,-1.5,3.6,0,0,0);
+for(let x of [1,-1]) for(let z of [0.5,-0.5]) box(0.5,2,0.5,c,x,1,z);
+}
 else if(type.includes('orca')){ box(5.5,1.8,2,0x0066ff,0,2.5,0); box(5.5,0.7,2,0xffffff,0,1.6,0); cone(0.5,1.8,0x0066ff,0,4.5,0); box(1,0.5,2.5,0x0066ff,-2.8,2.5,0); box(1.2,0.7,1,0xffffff,2.2,2.8,0); box(0.8,0.6,0.6,0x0066ff,2.8,2.5,0); }
 else if(type.includes('dino')){ box(3.5,2,1.8,c,0,2.8,0); box(1.6,1.6,1.4,c,2.4,3.8,0); box(2.2,0.4,0.4,c,-2.6,3,0,0,0.15); sphere(0.8,c,-4,3.3,0); box(0.5,1.8,0.5,c,1.2,0.9,0.6); box(0.5,1.8,0.5,c,1.2,0.9,-0.6); box(0.5,2.2,0.5,c,-1.2,1.1,0.6); box(0.5,2.2,0.5,c,-1.2,1.1,-0.6); }
 else { box(3,1.2,1.2,c,0,2.5,0); box(1.1,1,1,c,2,3.2,0); box(0.7,0.4,0.5,c,2.7,3,0); cone(0.3,0.7,c,1.7,4.2,0.3); cone(0.3,0.7,c,1.7,4.2,-0.3); box(1.6,0.25,0.25,c,-2.2,3,0); for(let x of [1,-1]) for(let z of [0.4,-0.4]) box(0.45,1.8,0.45,c,x,0.9,z); }
 document.getElementById('formName').innerText=forms[heroName][curForm];
 }
-function start(n){heroName=n; hBody.material.color.setHex(colors[n]); curForm=0; buildBeast(); document.getElementById('beastName').innerText=forms[n][0]; document.getElementById('msgs').innerHTML+='<div>'+n+' + '+forms[n][0]+'</div>';}
-function send(){let m=document.getElementById('msg').value; if(!m)return; document.getElementById('msgs').innerHTML+='<div>'+heroName+': '+m+'</div>'; document.getElementById('msg').value='';}
+function start(n){heroName=n; hBody.material.color.setHex(colors[n]); curForm=0; buildBeast(); document.getElementById('beastName').innerText=forms[n][0]; document.getElementById('msgs').innerHTML+='<div>'+n+' + '+forms[n][0]+'</div>'; setTimeout(()=>{document.getElementById('msgs').innerHTML+='<div>Echo: BEEP... HELLO... HUMAN... DETECTED... BEEP...</div>';},800);}
+function send(){let m=document.getElementById('msg').value; if(!m)return; document.getElementById('msgs').innerHTML+='<div>'+heroName+': '+m+'</div>'; document.getElementById('msg').value=''; setTimeout(()=>{document.getElementById('msgs').innerHTML+='<div>Echo: BEEP... PROCESSING... '+m.toUpperCase()+'... ERROR... DOES NOT COMPUTE...</div>';},600);}
 function doRide(){riding=!riding; document.getElementById('msgs').innerHTML+='<div>'+(riding?'Riding!':'Got off')+'</div>';}
 function doShift(i){if(!heroName)return; curForm=i; buildBeast(); document.getElementById('msgs').innerHTML+='<div>Shifted to: '+forms[heroName][i]+'</div>'; setTimeout(()=>{curForm=0; buildBeast();},8000);}
-function doAttack(){document.getElementById('msgs').innerHTML+='<div>'+heroName+' Attack! Echo: ERROR...</div>';}
+function doAttack(){
+if(!heroName) return;
+// Find nearest alive Echo
+let target=null, best=999; echoes.forEach(e=>{if(e.userData.dead) return; let d=Math.sqrt((e.position.x-hero.position.x)**2+(e.position.z-hero.position.z)**2); if(d<best){best=d; target=e;}});
+if(!target || best>6){document.getElementById('msgs').innerHTML+='<div>'+heroName+' Attack! No Echo close enough - walk closer!</div>'; return;}
+target.userData.hp--; 
+if(target.userData.hp<=0){
+target.userData.dead=true; target.rotation.x=-Math.PI/2; target.position.y=0.5;
+document.getElementById('msgs').innerHTML+='<div>'+heroName+' HIT! Echo: BEEP... SYSTEM... FAILING... *CRASH* - Echo fell down dead!</div>';
+} else {
+document.getElementById('msgs').innerHTML+='<div>'+heroName+' HIT Echo! HP left: '+target.userData.hp+'/3 - Echo: BEEP... DAMAGE... DETECTED... ERROR...</div>';
+}
+}
 function doSpecial(){if(heroName==='Theta'){shieldDome.visible=!shieldDome.visible; document.getElementById('msgs').innerHTML+='<div>Theta Dome '+(shieldDome.visible?'ON':'OFF')+'</div>';} else if(heroName==='Athena'){document.getElementById('msgs').innerHTML+='<div>Athena Fire Shield!</div>';} else if(heroName==='Finn'){document.getElementById('msgs').innerHTML+='<div>Finn Ice Shield!</div>';} else if(heroName==='Owen'){document.getElementById('msgs').innerHTML+='<div>Owen Shell Stars!</div>';} else if(heroName==='Evan'){document.getElementById('msgs').innerHTML+='<div>Evan fixed beast!</div>';}}
 function press(d){moving=true; if(d=='up')hero.position.z-=0.6; if(d=='down')hero.position.z+=0.6; if(d=='left')hero.position.x-=0.6; if(d=='right')hero.position.x+=0.6; setTimeout(()=>moving=false,200);}
 document.addEventListener('keydown',e=>{let k=e.key.toLowerCase(); if(k.startsWith('arrow')){moving=true; if(k=='arrowup')hero.position.z-=0.3; if(k=='arrowdown')hero.position.z+=0.3; if(k=='arrowleft')hero.position.x-=0.3; if(k=='arrowright')hero.position.x+=0.3;} if(k=='a')doAttack(); if(k=='r')doRide(); if(k=='s')doShift(1); if(k=='f')doShift(2); if(k=='d')doSpecial();});
@@ -89,8 +114,7 @@ document.addEventListener('keyup',e=>{if(e.key.toLowerCase().startsWith('arrow')
 let dragging=false,downX=0; ren.domElement.addEventListener('mousedown',e=>{dragging=true;downX=e.clientX;}); window.addEventListener('mousemove',e=>{if(dragging){camAngle+=(e.clientX-downX)*0.005;downX=e.clientX;}}); window.addEventListener('mouseup',()=>dragging=false);
 function animate(){requestAnimationFrame(animate);
 if(moving){walkTime+=0.25; let swing=Math.sin(walkTime)*0.6; legL.rotation.x=swing; legR.rotation.x=-swing; armL.rotation.x=-swing; armR.rotation.x=swing;} else {legL.rotation.x*=0.9; legR.rotation.x*=0.9; armL.rotation.x*=0.9; armR.rotation.x*=0.9;}
-// Echoes walk toward hero + swing arms/legs
-echoes.forEach(e=>{e.position.x+=(hero.position.x-e.position.x)*0.002; e.position.z+=(hero.position.z-e.position.z)*0.002; e.userData.walk+=0.15; let s=Math.sin(e.userData.walk)*0.5; e.userData.legL.rotation.x=s; e.userData.legR.rotation.x=-s; e.userData.armL.rotation.x=-s; e.userData.armR.rotation.x=s; e.lookAt(hero.position.x,0,hero.position.z);});
+echoes.forEach(e=>{if(e.userData.dead) return; e.position.x+=(hero.position.x-e.position.x)*0.002; e.position.z+=(hero.position.z-e.position.z)*0.002; e.userData.walk+=0.15; let s=Math.sin(e.userData.walk)*0.5; e.userData.legL.rotation.x=s; e.userData.legR.rotation.x=-s; e.userData.armL.rotation.x=-s; e.userData.armR.rotation.x=s; e.lookAt(hero.position.x,0,hero.position.z);});
 if(riding){beast.position.x=hero.position.x; beast.position.z=hero.position.z; hero.position.y=3.5;} else hero.position.y=0;
 if(shieldDome.visible) shieldDome.position.copy(hero.position);
 cam.position.set(hero.position.x+Math.sin(camAngle)*camDist,6,hero.position.z+Math.cos(camAngle)*camDist); cam.lookAt(hero.position.x,2,hero.position.z); ren.render(scene,cam);} animate();
