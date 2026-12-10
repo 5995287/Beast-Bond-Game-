@@ -2,44 +2,58 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beast Bond</title>
-<style>
-body{margin:0;background:#0b1220;color:white;font-family:sans-serif;text-align:center}
-button{padding:12px 18px;margin:6px;border-radius:12px;border:0;font-weight:bold}
-.card{background:#16223d;padding:16px;margin:12px;border-radius:16px}
-#game{display:none}
-#beast{font-size:80px}
+<title>Beast Bond 3D</title>
+<style>body{margin:0;overflow:hidden;background:#000;color:#fff;font-family:sans-serif}
+#ui{position:fixed;top:10px;left:10px;background:rgba(0,0,0,.7);padding:12px;border-radius:12px;z-index:10}
+button{padding:10px;margin:4px;border-radius:10px;border:0;font-weight:bold}
+#chat{position:fixed;bottom:10px;left:10px;background:rgba(0,0,0,.7);padding:10px;border-radius:12px;max-width:300px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<h1>BEAST BOND</h1>
-<p>Master Drake's Workshop - Choose Your Hero</p>
-<div id="choose">
-<button onclick="pick('Evan','Electriscrier','⚡🐉')">Evan + Electriscrier</button><br>
-<button onclick="pick('Athena','Heimera','🔥🐶')">Athena + Heimera</button><br>
-<button onclick="pick('Finn','Wolfice','❄️🐺')">Finn + Wolfice</button><br>
-<button onclick="pick('Owen','Tidalorca','🌊🐋')">Owen + Tidalorca</button><br>
-<button onclick="pick('Theta','Terrastasaur','🌍🦕')">Theta + Terrastasaur</button>
+<div id="ui">
+<h2>BEAST BOND - 3D</h2>
+<p>Choose Hero:</p>
+<button onclick="start('Evan',0xffff00)">Evan ⚡</button>
+<button onclick="start('Athena',0xff3300)">Athena 🔥</button>
+<button onclick="start('Finn',0x66ccff)">Finn ❄️</button>
+<button onclick="start('Owen',0x0066ff)">Owen 🌊</button>
+<button onclick="start('Theta',0x33aa33)">Theta 🌍</button>
+<p id="info">WASD to move, R to Ride, S to Shift, A to Attack</p>
+<p>HP: <span id="hp">100</span> | Beast: <span id="beast">Not Met</span></p>
 </div>
-<div id="game">
-<div class="card"><div id="beast">🐉</div><h2 id="title"></h2><p id="story"></p><p>HP: <span id="hp">100</span> | Beast Energy: <span id="energy">100</span></p>
-<button onclick="ride()">Ride Beast (R)</button>
-<button onclick="shift()">Beast Shift (S)</button>
-<button onclick="attack()">Attack Echo (A)</button>
-<button onclick="shield()">Shield (D)</button></div>
-<div class="card"><b>CHAT</b><div id="chat"></div><input id="msg" placeholder="Type message..."><button onclick="send()">Send</button></div>
-<p>Keyboard: R = Ride, S = Shift, A = Attack, D = Shield, WASD = Move</p></div>
+<div id="chat"><div id="msgs">Master Drake: Choose your hero to start...</div><input id="msg" placeholder="Chat..."><button onclick="send()">Send</button></div>
 <script>
-let hero,beast,beastEmoji,hp=100,energy=100,riding=false;
-function pick(h,b,e){hero=h;beast=b;beastEmoji=e;document.getElementById('choose').style.display='none';document.getElementById('game').style.display='block';document.getElementById('title').innerText=h+' + '+b;document.getElementById('beast').innerText=e;document.getElementById('story').innerText='You finished training with Master Drake. You were teleported alone. You meet '+b+'. Bond formed! Now ride to the Workshop. The Echoes are coming...';addChat('Master Drake: Welcome, '+h+'. Your beast '+b+' will find the others.');}
-function addChat(t){document.getElementById('chat').innerHTML+='<div>'+t+'</div>';}
-function send(){let m=document.getElementById('msg').value;if(!m)return;addChat(hero+': '+m);document.getElementById('msg').value='';}
-function ride(){riding=!riding;addChat(riding?hero+' is now RIDING '+beast+' to the Workshop!':hero+' got off '+beast+'.');}
-function shift(){if(energy<30){addChat('Core cracking! Need cooldown!');return;}energy-=30;addChat(beast+' SHIFTED! 2 minute form activated!');update();}
-function attack(){addChat(hero+' attacked Echo! Echo sparks: ERROR... ERROR...');hp=Math.max(0,hp-5);update();}
-function shield(){addChat(hero+' punched ground - Dome Shield ON!');}
-function update(){document.getElementById('hp').innerText=hp;document.getElementById('energy').innerText=energy;}
-document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k=='r')ride();if(k=='s')shift();if(k=='a')attack();if(k=='d')shield();});
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
+let cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000); cam.position.set(0,6,10);
+let ren=new THREE.WebGLRenderer(); ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
+let light=new THREE.DirectionalLight(0xffffff,1); light.position.set(5,10,5); scene.add(light); scene.add(new THREE.AmbientLight(0x888888));
+let ground=new THREE.Mesh(new THREE.BoxGeometry(60,1,60),new THREE.MeshLambertMaterial({color:0x3a7d44})); ground.position.y=-1; scene.add(ground);
+// Workshop
+let workshop=new THREE.Mesh(new THREE.BoxGeometry(10,5,8),new THREE.MeshLambertMaterial({color:0x8b4513})); workshop.position.set(0,1.5,-15); scene.add(workshop);
+let roof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),new THREE.MeshLambertMaterial({color:0xff0000})); roof.position.set(0,5.5,-15); roof.rotation.y=Math.PI/4; scene.add(roof);
+// Hero
+let hero=new THREE.Group(); let body=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,0.6),new THREE.MeshLambertMaterial({color:0x222222})); body.position.y=1; hero.add(body);
+let head=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),new THREE.MeshLambertMaterial({color:0xffcc99})); head.position.y=2.3; hero.add(head); scene.add(hero);
+// Beast - changes color per hero
+let beast=new THREE.Group(); let bbody=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.2,1.2),new THREE.MeshLambertMaterial({color:0xffff00})); bbody.position.y=1; beast.add(bbody);
+let bhead=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffff00})); bhead.position.set(1.8,1.5,0); beast.add(bhead);
+let wing=new THREE.Mesh(new THREE.BoxGeometry(1.5,.2,1),new THREE.MeshLambertMaterial({color:0xffffff})); wing.position.set(0,1.8,0); beast.add(wing);
+beast.position.set(5,0,5); scene.add(beast);
+// Echoes
+let echoes=[];
+for(let i=0;i<3;i++){let e=new THREE.Mesh(new THREE.BoxGeometry(1,2,.6),new THREE.MeshLambertMaterial({color:0xcccccc})); e.position.set(-8+i*4,1,-5); scene.add(e); echoes.push(e);}
+let heroName='',riding=false,keys={};
+function start(name,color){heroName=name; body.material.color.setHex(color); bbody.material.color.setHex(color); bhead.material.color.setHex(color); document.getElementById('beast').innerText='Met! Ride to Workshop'; document.getElementById('msgs').innerHTML+='<div>Master Drake: Welcome '+name+'. You were teleported alone. Meet your beast!</div>';}
+function send(){let m=document.getElementById('msg').value; if(!m)return; document.getElementById('msgs').innerHTML+='<div>'+heroName+': '+m+'</div>'; document.getElementById('msg').value='';}
+document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; let k=e.key.toLowerCase(); if(k=='r'){riding=!riding; document.getElementById('msgs').innerHTML+='<div>'+(riding?'Riding beast!':'Got off beast')+'</div>';} if(k=='s'){beast.scale.set(1.8,1.8,1.8); document.getElementById('msgs').innerHTML+='<div>Beast SHIFTED! Giant form for 2 mins!</div>'; setTimeout(()=>beast.scale.set(1,1,1),5000);} if(k=='a'){document.getElementById('msgs').innerHTML+='<div>Attack! Echo sparks: ERROR... ERROR...</div>';}});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function animate(){requestAnimationFrame(animate); let speed=riding?0.15:0.08; if(keys['w'])hero.position.z-=speed; if(keys['s'])hero.position.z+=speed; if(keys['a'])hero.position.x-=speed; if(keys['d'])hero.position.x+=speed;
+if(riding){beast.position.copy(hero.position); beast.position.y=0; hero.position.y=1.2;} else {hero.position.y=0; beast.position.x+=Math.sin(Date.now()/500)*0.01;}
+// Echoes move toward hero
+echoes.forEach(e=>{e.position.x+=(hero.position.x-e.position.x)*0.002; e.position.z+=(hero.position.z-e.position.z)*0.002; e.rotation.y+=0.01;});
+cam.position.set(hero.position.x,6,hero.position.z+10); cam.lookAt(hero.position);
+ren.render(scene,cam);} animate();
 </script>
 </body>
 </html>
