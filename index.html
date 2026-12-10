@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beast Bond</title>
+<style>
+body{margin:0;background:#0b1220;color:white;font-family:sans-serif;text-align:center}
+button{padding:12px 18px;margin:6px;border-radius:12px;border:0;font-weight:bold}
+.card{background:#16223d;padding:16px;margin:12px;border-radius:16px}
+#game{display:none}
+#beast{font-size:80px}
+</style>
+</head>
+<body>
+<h1>BEAST BOND</h1>
+<p>Master Drake's Workshop - Choose Your Hero</p>
+<div id="choose">
+<button onclick="pick('Evan','Electriscrier','⚡🐉')">Evan + Electriscrier</button><br>
+<button onclick="pick('Athena','Heimera','🔥🐶')">Athena + Heimera</button><br>
+<button onclick="pick('Finn','Wolfice','❄️🐺')">Finn + Wolfice</button><br>
+<button onclick="pick('Owen','Tidalorca','🌊🐋')">Owen + Tidalorca</button><br>
+<button onclick="pick('Theta','Terrastasaur','🌍🦕')">Theta + Terrastasaur</button>
+</div>
+<div id="game">
+<div class="card"><div id="beast">🐉</div><h2 id="title"></h2><p id="story"></p><p>HP: <span id="hp">100</span> | Beast Energy: <span id="energy">100</span></p>
+<button onclick="ride()">Ride Beast (R)</button>
+<button onclick="shift()">Beast Shift (S)</button>
+<button onclick="attack()">Attack Echo (A)</button>
+<button onclick="shield()">Shield (D)</button></div>
+<div class="card"><b>CHAT</b><div id="chat"></div><input id="msg" placeholder="Type message..."><button onclick="send()">Send</button></div>
+<p>Keyboard: R = Ride, S = Shift, A = Attack, D = Shield, WASD = Move</p></div>
+<script>
+let hero,beast,beastEmoji,hp=100,energy=100,riding=false;
+function pick(h,b,e){hero=h;beast=b;beastEmoji=e;document.getElementById('choose').style.display='none';document.getElementById('game').style.display='block';document.getElementById('title').innerText=h+' + '+b;document.getElementById('beast').innerText=e;document.getElementById('story').innerText='You finished training with Master Drake. You were teleported alone. You meet '+b+'. Bond formed! Now ride to the Workshop. The Echoes are coming...';addChat('Master Drake: Welcome, '+h+'. Your beast '+b+' will find the others.');}
+function addChat(t){document.getElementById('chat').innerHTML+='<div>'+t+'</div>';}
+function send(){let m=document.getElementById('msg').value;if(!m)return;addChat(hero+': '+m);document.getElementById('msg').value='';}
+function ride(){riding=!riding;addChat(riding?hero+' is now RIDING '+beast+' to the Workshop!':hero+' got off '+beast+'.');}
+function shift(){if(energy<30){addChat('Core cracking! Need cooldown!');return;}energy-=30;addChat(beast+' SHIFTED! 2 minute form activated!');update();}
+function attack(){addChat(hero+' attacked Echo! Echo sparks: ERROR... ERROR...');hp=Math.max(0,hp-5);update();}
+function shield(){addChat(hero+' punched ground - Dome Shield ON!');}
+function update(){document.getElementById('hp').innerText=hp;document.getElementById('energy').innerText=energy;}
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k=='r')ride();if(k=='s')shift();if(k=='a')attack();if(k=='d')shield();});
+</script>
+</body>
+</html>
